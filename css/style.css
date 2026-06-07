@@ -1,0 +1,652 @@
+
+/* Reset & base */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --grass: #1a5c2e;
+  --grass-mid: #22753a;
+  --grass-light: #2e9e4f;
+  --grass-pale: #d4edda;
+  --line: #f5f0e8;
+  --chalk: #f8f5ee;
+  --ink: #111210;
+  --ink-2: #2c2e2a;
+  --ink-3: #4a4e46;
+  --ink-4: #7a7f74;
+  --ink-5: #b0b5a8;
+  --surface: #faf9f6;
+  --surface-2: #f2f0eb;
+  --surface-3: #e8e5de;
+  --red: #c0392b;
+  --red-light: #fdecea;
+  --amber: #b45309;
+  --amber-light: #fef3cd;
+  --panel: rgba(255,255,255,0.92);
+  --radius: 6px;
+  --radius-lg: 12px;
+  --radius-xl: 20px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 4px 12px rgba(0,0,0,0.06);
+  --shadow-lg: 0 4px 16px rgba(0,0,0,0.12), 0 12px 40px rgba(0,0,0,0.08);
+  font-size: 16px;
+}
+ 
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Instrument Sans', sans-serif;
+  background: var(--surface);
+  color: var(--ink);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+ 
+/* Typography */
+.font-display { font-family: 'Syne', sans-serif; }
+.font-mono    { font-family: 'DM Mono', monospace; }
+ 
+/*  Layout  */
+.app {
+  display: grid;
+  grid-template-rows: auto 1fr;
+  min-height: 100vh;
+}
+ 
+.topbar {
+  background: var(--grass);
+  color: var(--chalk);
+  padding: 0 2rem;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+.topbar-brand {
+  font-family: 'Syne', sans-serif;
+  font-weight: 800;
+  font-size: 18px;
+  letter-spacing: -0.03em;
+  color: var(--chalk);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.topbar-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  font-weight: 400;
+  background: rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.75);
+  padding: 3px 8px;
+  border-radius: 100px;
+  letter-spacing: 0.05em;
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.topbar-stat {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: rgba(255,255,255,0.65);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.topbar-stat span {
+  color: #fff;
+  font-weight: 500;
+}
+ 
+.main {
+  display: grid;
+  grid-template-columns: 1fr 360px;
+  gap: 0;
+  max-height: calc(100vh - 56px);
+  overflow: hidden;
+}
+ 
+/*  Field panel (left)  */
+.field-panel {
+  padding: 2rem;
+  overflow-y: auto;
+  background: var(--surface);
+}
+ 
+.section-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-4);
+  margin-bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-title::after {
+  content: '';
+  flex: 1;
+  height: 1px;
+  background: var(--surface-3);
+}
+ 
+/*  Turf diagram  */
+.turf-wrapper {
+  background: var(--grass);
+  border-radius: var(--radius-xl);
+  padding: 2rem;
+  position: relative;
+  overflow: hidden;
+  margin-bottom: 2rem;
+}
+.turf-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background:
+    repeating-linear-gradient(0deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 40px);
+  pointer-events: none;
+}
+.turf-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.5rem;
+}
+.turf-title {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255,255,255,0.6);
+}
+.turf-reset {
+  font-family: 'DM Mono', monospace;
+  font-size: 11px;
+  color: rgba(255,255,255,0.5);
+  background: rgba(255,255,255,0.1);
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: var(--radius);
+  padding: 5px 12px;
+  cursor: pointer;
+  transition: all 0.15s;
+  letter-spacing: 0.04em;
+}
+.turf-reset:hover { background: rgba(255,255,255,0.18); color: rgba(255,255,255,0.85); }
+ 
+/*  Court grid  */
+.large-courts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.divider-row {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  align-items: center;
+  padding: 6px 2px;
+  gap: 4px;
+}
+.divider-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  letter-spacing: 0.08em;
+  text-align: center;
+}
+.divider-line {
+  height: 1px;
+  background: rgba(255,255,255,0.15);
+  position: relative;
+}
+.divider-line::after {
+  content: '↑↓';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 8px;
+  color: rgba(255,255,255,0.2);
+  background: var(--grass);
+  padding: 0 4px;
+}
+.small-courts {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+}
+ 
+/*  Court card  */
+.court-card {
+  border-radius: var(--radius-lg);
+  padding: 1.1rem 0.8rem;
+  text-align: center;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.12s;
+  position: relative;
+  user-select: none;
+  border: 2px solid transparent;
+  min-height: 90px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.court-card:focus-visible {
+  outline: 2px solid white;
+  outline-offset: 2px;
+}
+ 
+/* Available */
+.court-card.available {
+  background: rgba(255,255,255,0.12);
+  border-color: rgba(255,255,255,0.2);
+}
+.court-card.available:hover {
+  background: rgba(255,255,255,0.2);
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(0,0,0,0.2);
+}
+.court-card.available .court-id   { color: rgba(255,255,255,0.9); }
+.court-card.available .court-fmt  { color: rgba(255,255,255,0.5); }
+.court-card.available .court-dot  { background: rgba(255,255,255,0.5); }
+ 
+/* Booked */
+.court-card.booked {
+  background: rgba(192, 57, 43, 0.85);
+  border-color: rgba(192, 57, 43, 0.6);
+  box-shadow: 0 0 0 3px rgba(192,57,43,0.2);
+}
+.court-card.booked:hover {
+  background: rgba(192, 57, 43, 0.95);
+  transform: translateY(-2px);
+}
+.court-card.booked .court-id  { color: #fff; }
+.court-card.booked .court-fmt { color: rgba(255,255,255,0.6); }
+.court-card.booked .court-dot { background: #ff8a80; }
+ 
+/* Blocked */
+.court-card.blocked {
+  background: rgba(0,0,0,0.25);
+  border-color: rgba(0,0,0,0.15);
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.court-card.blocked .court-id  { color: rgba(255,255,255,0.4); }
+.court-card.blocked .court-fmt { color: rgba(255,255,255,0.25); }
+.court-card.blocked .court-dot { background: rgba(255,255,255,0.2); }
+ 
+.court-id {
+  font-family: 'Syne', sans-serif;
+  font-weight: 700;
+  font-size: 15px;
+  letter-spacing: 0.02em;
+  line-height: 1;
+}
+.court-fmt {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.06em;
+}
+.court-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  margin-top: 2px;
+}
+.court-status-tag {
+  position: absolute;
+  top: -8px;
+  right: -6px;
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  padding: 2px 6px;
+  border-radius: 100px;
+  font-weight: 500;
+  pointer-events: none;
+}
+.booked .court-status-tag  { background: #ff8a80; color: #7f0000; }
+.blocked .court-status-tag { background: rgba(0,0,0,0.5); color: rgba(255,255,255,0.4); }
+ 
+/*  Block reason tooltip  */
+.block-reason {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: rgba(255,255,255,0.3);
+  line-height: 1.3;
+  margin-top: 2px;
+}
+ 
+/* Sidebar  */
+.sidebar {
+  border-left: 1px solid var(--surface-3);
+  background: var(--panel);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.sidebar-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid var(--surface-3);
+}
+.sidebar-tab {
+  font-family: 'Instrument Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-4);
+  padding: 14px 16px;
+  cursor: pointer;
+  border: none;
+  background: none;
+  border-bottom: 2px solid transparent;
+  transition: all 0.15s;
+  text-align: center;
+  letter-spacing: 0.01em;
+}
+.sidebar-tab:hover { color: var(--ink-2); background: var(--surface-2); }
+.sidebar-tab.active {
+  color: var(--grass);
+  border-bottom-color: var(--grass);
+  background: none;
+}
+.sidebar-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.25rem;
+}
+ 
+/* Status summary */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 1.5rem;
+}
+.stat-card {
+  border-radius: var(--radius-lg);
+  padding: 12px 8px;
+  text-align: center;
+  border: 1px solid transparent;
+}
+.stat-card.available { background: #f0faf3; border-color: #c3e6cb; }
+.stat-card.booked    { background: #fdecea; border-color: #f5c6cb; }
+.stat-card.blocked   { background: var(--surface-2); border-color: var(--surface-3); }
+.stat-num {
+  font-family: 'Syne', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1;
+  margin-bottom: 4px;
+}
+.stat-card.available .stat-num { color: var(--grass); }
+.stat-card.booked    .stat-num { color: var(--red); }
+.stat-card.blocked   .stat-num { color: var(--ink-3); }
+.stat-lbl {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.stat-card.available .stat-lbl { color: var(--grass-mid); }
+.stat-card.booked    .stat-lbl { color: var(--red); }
+.stat-card.blocked   .stat-lbl { color: var(--ink-4); }
+ 
+/* Court list rows  */
+.court-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: var(--radius);
+  margin-bottom: 4px;
+  border: 1px solid transparent;
+  transition: background 0.12s;
+}
+.court-row:hover { background: var(--surface-2); }
+.court-row-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.court-row.available .court-row-dot { background: var(--grass-light); }
+.court-row.booked    .court-row-dot { background: var(--red); }
+.court-row.blocked   .court-row-dot { background: var(--ink-5); }
+.court-row-name {
+  font-family: 'Syne', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  flex: 1;
+}
+.court-row.available .court-row-name { color: var(--ink-2); }
+.court-row.booked    .court-row-name { color: var(--red); }
+.court-row.blocked   .court-row-name { color: var(--ink-4); }
+.court-row-reason {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-5);
+  text-align: right;
+  max-width: 140px;
+  line-height: 1.3;
+}
+.court-row-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: 100px;
+}
+.available .court-row-badge { background: #d4edda; color: var(--grass); }
+.booked    .court-row-badge { background: var(--red-light); color: var(--red); }
+.blocked   .court-row-badge { background: var(--surface-3); color: var(--ink-4); }
+ 
+/* Test runner */
+.test-summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 1rem;
+  padding: 10px 12px;
+  border-radius: var(--radius);
+  border: 1px solid var(--surface-3);
+  background: var(--surface-2);
+}
+.test-summary-pass {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--grass);
+  font-weight: 500;
+}
+.test-summary-fail {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--red);
+  font-weight: 500;
+}
+.test-summary-sep { color: var(--ink-5); font-size: 12px; }
+.test-bar-wrap {
+  flex: 1;
+  height: 4px;
+  background: var(--surface-3);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.test-bar-fill {
+  height: 100%;
+  background: var(--grass-light);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+}
+ 
+.test-case {
+  border-radius: var(--radius);
+  border: 1px solid var(--surface-3);
+  margin-bottom: 6px;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.test-case.pass { border-color: #c3e6cb; }
+.test-case.fail { border-color: #f5c6cb; }
+.test-case-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  cursor: pointer;
+  background: var(--surface);
+}
+.test-case.pass .test-case-header { background: #f8fff9; }
+.test-case.fail .test-case-header { background: #fff8f8; }
+.test-badge {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  padding: 2px 6px;
+  border-radius: 3px;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.pass .test-badge { background: #d4edda; color: #1a5c2e; }
+.fail .test-badge { background: var(--red-light); color: var(--red); }
+.test-id {
+  font-family: 'DM Mono', monospace;
+  font-size: 9px;
+  color: var(--ink-5);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+.test-desc {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.4;
+  flex: 1;
+}
+.test-detail {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  color: var(--ink-4);
+  padding: 6px 12px 10px;
+  border-top: 1px solid var(--surface-3);
+  line-height: 1.6;
+  background: var(--surface);
+}
+.test-case.fail .test-detail { color: var(--red); background: #fff8f8; }
+ 
+/* Category filter  */
+.filter-row {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 1rem;
+  flex-wrap: wrap;
+}
+.filter-btn {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  padding: 4px 10px;
+  border-radius: 100px;
+  border: 1px solid var(--surface-3);
+  background: var(--surface);
+  color: var(--ink-4);
+  cursor: pointer;
+  transition: all 0.12s;
+}
+.filter-btn:hover { background: var(--surface-2); color: var(--ink-2); }
+.filter-btn.active {
+  background: var(--grass);
+  border-color: var(--grass);
+  color: #fff;
+}
+ 
+/* Overlap map panel */
+.overlap-visual {
+  border: 1px solid var(--surface-3);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin-bottom: 1.25rem;
+  background: var(--surface);
+}
+.overlap-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--surface-2);
+}
+.overlap-row:last-child { border-bottom: none; }
+.overlap-court {
+  font-family: 'Syne', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  min-width: 72px;
+  color: var(--ink-2);
+}
+.overlap-arrow-sym {
+  font-family: 'DM Mono', monospace;
+  font-size: 12px;
+  color: var(--ink-5);
+}
+.overlap-targets {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.overlap-chip {
+  font-family: 'DM Mono', monospace;
+  font-size: 10px;
+  background: var(--surface-2);
+  color: var(--ink-3);
+  padding: 2px 8px;
+  border-radius: 100px;
+  border: 1px solid var(--surface-3);
+}
+ 
+/* Scrollbar  */
+::-webkit-scrollbar { width: 4px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface-3); border-radius: 2px; }
+ 
+/* Animations  */
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(4px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.court-card { animation: fadeIn 0.2s ease both; }
+.court-card:nth-child(1) { animation-delay: 0ms; }
+.court-card:nth-child(2) { animation-delay: 40ms; }
+.court-card:nth-child(3) { animation-delay: 80ms; }
+.court-card:nth-child(4) { animation-delay: 120ms; }
+.court-card:nth-child(5) { animation-delay: 160ms; }
+ 
+/* Responsive  */
+@media (max-width: 900px) {
+  .main {
+    grid-template-columns: 1fr;
+    grid-template-rows: auto 1fr;
+    max-height: none;
+    overflow: visible;
+  }
+  .sidebar {
+    border-left: none;
+    border-top: 1px solid var(--surface-3);
+    max-height: 600px;
+  }
+  .topbar-right { display: none; }
+}
+@media (max-width: 600px) {
+  .field-panel { padding: 1rem; }
+  .turf-wrapper { padding: 1.25rem; }
+  .court-id { font-size: 13px; }
+}

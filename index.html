@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sportomic — Court Availability Engine</title>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=DM+Mono:ital,wght@0,300;0,400;0,500;1,300&family=Syne:wght@400;500;600;700;800&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&display=swap"
+    rel="stylesheet">
+
+  <!-- External CSS -->
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div class="app" id="app">
+    <!-- Topbar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
+          <rect x="1" y="1" width="20" height="20" rx="4" stroke="rgba(255,255,255,0.4)" stroke-width="1.5" />
+          <path d="M7 11h8M11 7v8" stroke="rgba(255,255,255,0.7)" stroke-width="1.5" stroke-linecap="round" />
+        </svg>
+        Sportomic
+        <span class="topbar-badge">AVAILABILITY ENGINE</span>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-stat">Available <span id="top-avail">5</span></div>
+        <div class="topbar-stat" style="color:rgba(255,255,255,0.4)">|</div>
+        <div class="topbar-stat">Booked <span id="top-booked">0</span></div>
+        <div class="topbar-stat" style="color:rgba(255,255,255,0.4)">|</div>
+        <div class="topbar-stat">Blocked <span id="top-blocked">0</span></div>
+      </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+      <!-- Left: turf field -->
+      <section class="field-panel" aria-label="Turf layout">
+        <p class="section-title font-display">Turf layout</p>
+
+        <div class="turf-wrapper">
+          <div class="turf-header">
+            <span class="turf-title">Main Ground · Shared Space</span>
+            <button class="turf-reset" onclick="resetAll()" aria-label="Reset all bookings">↺ Reset</button>
+          </div>
+
+          <!-- Large courts (7v7) -->
+          <div class="large-courts" id="large-courts-grid" role="group" aria-label="Large courts (7v7)"></div>
+
+          <!-- Divider showing overlap zones -->
+          <div class="divider-row" aria-hidden="true">
+            <div class="divider-label">T1-7v7 zone</div>
+            <div class="divider-label">shared zone</div>
+            <div class="divider-label">T2-7v7 zone</div>
+          </div>
+
+          <!-- Small courts (5v5) -->
+          <div class="small-courts" id="small-courts-grid" role="group" aria-label="Small courts (5v5)"></div>
+
+          <!-- Legend -->
+          <div style="display:flex;gap:16px;margin-top:1.25rem;flex-wrap:wrap">
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em;color:rgba(255,255,255,.5)">
+              <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.5)"></div>AVAILABLE
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em;color:rgba(255,255,255,.5)">
+              <div style="width:8px;height:8px;border-radius:50%;background:#ff8a80"></div>BOOKED
+            </div>
+            <div
+              style="display:flex;align-items:center;gap:6px;font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.05em;color:rgba(255,255,255,.5)">
+              <div style="width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.2)"></div>BLOCKED
+            </div>
+            <div style="margin-left:auto;font-family:'DM Mono',monospace;font-size:10px;color:rgba(255,255,255,.3)">
+              click to toggle booking</div>
+          </div>
+        </div>
+
+        <!-- Overlap map visual -->
+        <p class="section-title font-display">Physical overlap map</p>
+        <div class="overlap-visual" id="overlap-map-display" aria-label="Overlap relationships between courts"></div>
+      </section>
+
+      <!-- Right: sidebar -->
+      <aside class="sidebar" aria-label="Court status and tests">
+        <div class="sidebar-tabs" role="tablist">
+          <button class="sidebar-tab active" role="tab" aria-selected="true" id="tab-status"
+            onclick="switchTab('status')">Status</button>
+          <button class="sidebar-tab" role="tab" aria-selected="false" id="tab-tests" onclick="switchTab('tests')">Test
+            Runner</button>
+        </div>
+
+        <!-- Status tab -->
+        <div class="sidebar-body" id="panel-status">
+          <div class="stat-grid">
+            <div class="stat-card available">
+              <div class="stat-num" id="stat-available">5</div>
+              <div class="stat-lbl">Available</div>
+            </div>
+            <div class="stat-card booked">
+              <div class="stat-num" id="stat-booked">0</div>
+              <div class="stat-lbl">Booked</div>
+            </div>
+            <div class="stat-card blocked">
+              <div class="stat-num" id="stat-blocked">0</div>
+              <div class="stat-lbl">Blocked</div>
+            </div>
+          </div>
+          <p class="section-title font-display">All courts</p>
+          <div id="court-list"></div>
+        </div>
+
+        <!-- Tests tab -->
+        <div class="sidebar-body" id="panel-tests" style="display:none">
+          <div class="test-summary">
+            <span class="test-summary-pass" id="ts-pass">0 passed</span>
+            <span class="test-summary-sep">/</span>
+            <span class="test-summary-fail" id="ts-fail">0 failed</span>
+            <div class="test-bar-wrap">
+              <div class="test-bar-fill" id="ts-bar" style="width:0%"></div>
+            </div>
+          </div>
+          <div class="filter-row" id="filter-row"></div>
+          <div id="test-list"></div>
+        </div>
+      </aside>
+
+    </main>
+  </div>
+<script src="js/script.js"></script>
+</body>
+
+</html>
